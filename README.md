@@ -2,10 +2,14 @@
 
 # Bedrock
 
+Runtime-only, in-memory Discord client, taking advantage of native injection to do the impossible.
+
 NOTHING permanant is changed, ever. NO files in Discord's installation are modified, 
 NO environment variables are modified, and NO registry settings are changed. 
 
-[Take that, Equicord.](https://github.com/Equicord/Equilotl/issues/21)
+[Take that, Equicord.](https://github.com/Equicord/Equilotl/issues/21) People can't even uninstall your modifications sometimes.
+
+With Bedrock, your Discord installation remains fully unmodified. You use a separate launcher to launch Bedrock. 
 
 ## Install
 
@@ -20,8 +24,7 @@ NO environment variables are modified, and NO registry settings are changed.
 
 ## Build
 
-Build `Launcher.vcxproj` (C17, Visual Studio v145, .NET 10 SDK, Node.js and npm).
-The build packages the JavaScript loaders and converters -  users running a built launcher do not need Node.js installed.
+Build `Launcher.vcxproj` (C17, Visual Studio v145, .NET 10 SDK, Node.js and npm)
 
 ### How it works
 
@@ -29,10 +32,11 @@ The launcher first closes processes using the selected Discord executable in you
 Windows session. Existing Bedrock instances receive a graceful quit request over
 a local named pipe, with a two-second timeout. If the bootstrap cannot be reached
 or Discord stays running, the launcher terminates the matching processes.
-`--check` remains read-only and leaves running instances alone.
+
+`--check` does a read-only version of this, leaving running instances alone.
 
 The launcher then starts Discord suspended. It enables the inspector
-fuse in memory, and resumes the initial thread. 
+fuse in memory, and resumes the initial thread. Read more about fuses [here](https://www.electronjs.org/docs/latest/tutorial/fuses).
 
 Then it discovers the Node inspector through `/json/list`, enables the debugger,
 and releases the initial debugger wait. Node then pauses at its JavaScript entry
@@ -40,18 +44,19 @@ point for us, before the application script executes.
 
 The launcher evaluates `({value: 1 + 2, pid: process.pid})` on the paused frame.
 (1 + 2 is Super Necessary.) It requires the value is `3` and the PID is of its own child. 
-It loads the adjacent `Runtime/bootstrap.cjs` through Node's module loader, 
-installing Bedrock before Discord's entry point executes. It then schedules Node's
+
+Subsequently, it loads the adjacent `Runtime/bootstrap.cjs` through Node's module loader, 
+installing Bedrock before Discord's entry point even executes. It then schedules Node's
 `inspector.close()` with `setImmediate`, resumes JavaScript, disconnects, and
 checks that the local debugger port refuses new connections. The installed bootstrap 
 hosts plugins after that port closes.
 
-The project build copies the runtime beside the executable. Plugins are packaged separately in [bedrock-plugins](https://github.com/Gameknight963/bedrock-plugins); a fresh build does not include plugins.
-Keep `Runtime` and `BedrockData` with the launcher when moving it. Plugins live in
-`BedrockData\plugins`. Persisted data is stored in the sibling `data`
-folder. In Discord settings, **Bedrock → Plugins** provides live enable switches,
-search and README details. See [the API documentation](Runtime/README.md) and
-[the example package](Examples/example/plugin.json).
+The project build copies the runtime beside the executable. But there are no plugins by default. Plugins are packaged separately in [bedrock-plugins](https://github.com/Gameknight963/bedrock-plugins).
+
+You can move the launcher folder, but keep `Runtime` and `BedrockData` with the launcher when doing so, 
+and make sure they're writeable (so don't use Program Files).
+
+Plugins live in `BedrockData\plugins`. Copy a plugin in there and it should recognize it right away.
 
 Other options:
 
@@ -62,19 +67,11 @@ Other options:
 
 `--skip-plugins` launches Bedrock without automatically starting plugins. Open the plugin manager to disable a suspected plugin or enable plugins individually. Saved enable states are unchanged until you toggle a plugin. Launch normally to restore automatic startup.
 
-`--check` reads the executable without launching or patching anything. 
+As mentioned before, `--check` reads the executable without launching or patching anything. 
 
-### Additional details
+## Tests
 
- - The launcher supports x64 Discord executables.
- - Unknown fuse formats are rejected. 
- - Failures terminate only the process the launcher created. 
-
-Large buffers use the heap. The manifest enables long paths when Windows policy
-also enables them. The image-base lookup uses Windows x64 PEB offsets.
-
-Native unit tests use Google Test. Build `BedrockTests` in the solution, then run
-them from **Test → Test Explorer** or with `Tests\bin\x64\Debug\BedrockTests.exe`.
+Bedrock uses Google Test. You can run them from the Test explorer, or, after building, with `Tests\bin\x64\Debug\BedrockTests.exe`.
 See [the test README](Tests/README.md) for details.
 
 Run the inspector integration test with an installed Node.js and Visual Studio:
@@ -83,12 +80,12 @@ Run the inspector integration test with an installed Node.js and Visual Studio:
 .\Launcher\tests\smoke.ps1
 ```
 
-It starts a separate Node fixture, loads a bootstrap before the fixture's entry
-script (including a Unicode path), verifies inspector shutdown, checks that Node stays alive, and stops only
-that fixture. It does not interact with Discord. Override `-MSBuild` or `-Port`
-when needed.
+It emulates what the launcher does, but with a separate Node runtime.
 
 ### Licensing
 
-Bedrock uses the [MIT license](LICENSE). Dependency licenses and attributions
-are collected in [third-party notices](third_party_notices.md).
+Bedrock is licensed to you under the [MIT license](LICENSE). 
+
+Although Bedrock itself is free software, it's purpose is to modify Discord, which is not free software.
+
+Dependency licenses and attributions are collected in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
