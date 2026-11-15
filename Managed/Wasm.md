@@ -1,6 +1,6 @@
-# WebAssembly C# plugins
+# WASM C# plugins
 
-C# plugins run in the renderer through a shared .NET 10 WebAssembly runtime. Bedrock starts it when the first managed plugin is enabled. Plugins are ordinary managed assemblies; they do not include their own runtime.
+WASM C# plugins run in the renderer through a shared .NET 10 WebAssembly runtime. Bedrock starts it when the first managed plugin is enabled.
 
 ## Package
 
@@ -28,9 +28,7 @@ Bedrock reads the attribute from assembly metadata before loading the assembly o
 
 ## Project
 
-Use an ordinary `Microsoft.NET.Sdk` class library targeting `net10.0`, with `AllowUnsafeBlocks` enabled for generated JavaScript bindings. Reference `Managed/Bedrock/Bedrock.csproj` with `Private="false"`; the runtime already includes `Bedrock.dll`. The [example project](../Examples/dotnet/ManagedExample.csproj) copies its manifest, README and JavaScript module beside the built DLL.
-
-Building the launcher publishes the shared host into `Runtime/dotnet`. The build needs the .NET 10 SDK and restores its browser runtime pack. The current interpreter build does not require the `wasm-tools` workload. Users running a packaged Bedrock build do not need .NET installed.
+Use an ordinary `Microsoft.NET.Sdk` class library targeting `net10.0`, with `AllowUnsafeBlocks` enabled for generated JavaScript bindings. Reference `Managed/Bedrock/Bedrock.csproj` with `Private="false"`; the runtime already includes `Bedrock.dll`. 
 
 ## Lifecycle
 
@@ -64,8 +62,4 @@ Use .NET's `JSImport`, `JSExport` and `JSObject` APIs. `context.ImportModuleAsyn
 
 `context.AddStyle(css)` returns a removal action and also registers it for cleanup. `context.Subscribe(name, callback)` owns its event subscription; `EmitAsync(name, value)` sends a serializable event value.
 
-The runtime is a browser sandbox. Managed plugins do not get WinAPI access or Node's main-process APIs. Framework assemblies are currently untrimmed so independently built plugins can use them; the shared runtime and framework therefore add to the renderer's download size and memory use.
-
-## Validation
-
-Publish `Managed/Host/Host.csproj` and build `Examples/dotnet/ManagedExample.csproj` and `Managed/tests/Incompatible/Incompatible.csproj` in Release. Run a stock Electron executable with `Managed/tests/fixture.cjs` as its application path. The fixture uses an isolated profile and checks the real Bedrock protocol, sandboxed renderer, shared runtime loading, API version rejection, JavaScript imports, settings changes, cleanup and re-enable. It does not launch Discord.
+The runtime is a browser sandbox. Managed plugins don't get access to the Windows API, or Node's main-process APIs.
