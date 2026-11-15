@@ -1,7 +1,3 @@
-# Third-party notices
-
-Bedrock's own code is licensed under the [MIT license](LICENSE). The dependencies below retain their own licenses. Include this file when distributing Bedrock binaries.
-
 | Dependency | License | Used by |
 | --- | --- | --- |
 | .NET browser WASM runtime | MIT and included dependency notices | Shared renderer runtime for C# plugins |
@@ -18,9 +14,7 @@ Bedrock's own code is licensed under the [MIT license](LICENSE). The dependencie
 
 The backdrop blur experiment uses [SkiaSharp](https://github.com/mono/SkiaSharp/blob/main/LICENSE.txt) and its native [Skia](https://github.com/google/skia/blob/main/LICENSE) dependency. SkiaSharp and its native library are not included in Bedrock's launcher or plugins. Their licenses and additional native dependency notices must accompany any separately distributed experiment binaries.
 
-Separately distributed plugins maintain their dependency notices in the [plugin collection](https://github.com/Gameknight963/bedrock-plugins/blob/main/THIRD_PARTY_NOTICES.md).
-
-JavaScript dependency versions are pinned in `Runtime/package-lock.json`. Building the launcher packages the module loaders and converters under `Runtime/modules`, alongside `THIRD_PARTY_NOTICES.txt` containing their dependency licenses. Include that directory when distributing Bedrock; end users do not need npm or Node.js installed separately.
+Plugins are distributed and licensed separately, and maintain their dependency notices in the [plugin collection](https://github.com/Gameknight963/bedrock-plugins/blob/main/THIRD_PARTY_NOTICES.md).
 
 ## Simple Manual Map Injector
 
@@ -35,7 +29,7 @@ JavaScript dependency versions are pinned in `Runtime/package-lock.json`. Buildi
 - Source: [TsudaKageyu/minhook](https://github.com/TsudaKageyu/minhook/tree/c3fcafdc10146beb5919319d0683e44e3c30d537)
 - Vendored files: `lib/minhook`
 - Commit: `c3fcafdc10146beb5919319d0683e44e3c30d537`
-- License and included disassembler notices: [lib/minhook/LICENSE.txt](lib/minhook/LICENSE.txt). This file must accompany the native host, which uses MinHook?s HDE64 instruction decoder.
+- License and included disassembler notices can be found at [lib/minhook/LICENSE.txt](lib/minhook/LICENSE.txt). This file must accompany the native host, which uses MinHook's HDE64 instruction decoder.
 
 ## jsmn
 
