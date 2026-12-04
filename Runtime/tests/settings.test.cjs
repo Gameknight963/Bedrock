@@ -85,6 +85,7 @@ test('main owns definitions, persistence and validation; callbacks bind again af
         });
         exports.start = ctx => { exports.current = exports.settings.store.enabled; };
     `);
+    writeJson(path.join(root, 'settings.json'), { plugins: { 'test.settings': { enabled: true } } });
     const manager = createPluginManager(root, { log() {} }); manager.scan();
     const module = manager.records.get('test.settings').module;
     assert.equal(module.current, true);

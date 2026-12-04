@@ -11,15 +11,54 @@ function fixture(t) {
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     return root;
 }
-function plugin(root, id, source, overrides = {}, folder = id) {
+function plugin(root, id, source, overrides = {}, folder = id, enabled = true) {
     const directory = path.join(root, 'plugins', folder);
     fs.mkdirSync(directory, { recursive: true });
     fs.writeFileSync(path.join(directory, 'main.js'), source);
     writeJson(path.join(directory, 'plugin.json'), { manifestVersion: 3,
         id, name: id, version: '1.0.0', entrypoints: { main: { runtime: 'javascript', path: 'main.js', requiresApi: '1.0.0' } }, ...overrides });
+    const file = path.join(root, 'settings.json');
+    const config = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { plugins: {} };
+    if (enabled !== null && !Object.hasOwn(config.plugins, id)) {
+        config.plugins[id] = { enabled };
+        writeJson(file, config);
+    }
     return directory;
 }
 const quiet = { log() {} };
+
+test('copied plugins stay disabled on startup and refresh until explicitly enabled', async t => {
+    const root = fixture(t);
+    plugin(root, 'test.copied', `export function start(ctx) { ctx.settings.set('ran', true); }`, {}, 'test.copied', null);
+    const manager = createPluginManager(root, quiet);
+    t.after(() => manager.close());
+    manager.scan();
+    assert.equal(manager.list()[0].enabled, false);
+    assert.equal(manager.records.get('test.copied').module, undefined);
+    assert.equal(manager.settings('test.copied').get('ran'), undefined);
+    plugin(root, 'test.added', `throw new Error('Copied code must not execute');`, {}, 'test.added', null);
+    await manager.refresh();
+    assert.equal(manager.list().find(item => item.manifest.id === 'test.added').enabled, false);
+    assert.equal(manager.records.get('test.added').module, undefined);
+    await manager.setEnabled('test.copied', true);
+    assert.equal(manager.settings('test.copied').get('ran'), true);
+    const reopened = createPluginManager(root, quiet);
+    t.after(() => reopened.close());
+    reopened.scan();
+    assert.equal(reopened.list().find(item => item.manifest.id === 'test.copied').enabled, true);
+    assert.equal(reopened.list().find(item => item.manifest.id === 'test.added').enabled, false);
+});
+
+test('installing through the package manager enables a new plugin', async t => {
+    const root = fixture(t);
+    const manager = createPluginManager(root, quiet);
+    t.after(() => manager.close());
+    manager.scan();
+    const staged = plugin(root, 'test.browse', `export function start(ctx) { ctx.settings.set('ran', true); }`, {}, 'staged');
+    await manager.installPackage(staged, 'test.browse');
+    assert.equal(manager.list()[0].enabled, true);
+    assert.equal(manager.settings('test.browse').get('ran'), true);
+});
 
 test('replacement and reinstall reload main helpers, dynamic imports and module state', async t => {
     const root = fixture(t);
@@ -250,6 +289,7 @@ test('rescan discovers additions and explicit nested entry points resolve relati
     fs.writeFileSync(path.join(directory, 'main', 'helper.mjs'), 'export const answer = 123;');
     fs.writeFileSync(path.join(directory, 'main', 'entry.mjs'), `import { answer } from './helper.mjs'; export function start(ctx) { ctx.settings.set('answer', answer); }`);
     manager.scan();
+    await manager.setEnabled('test.nested', true);
     assert.equal(manager.settings('test.nested').get('answer'), 123);
     assert.throws(() => manager.settings('test.nested').set('bad', undefined));
     assert.throws(() => manager.settings('test.nested').set('__proto__', {}));

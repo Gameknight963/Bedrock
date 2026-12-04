@@ -130,6 +130,9 @@ fs.writeFileSync(path.join(stopFailureDirectory, 'renderer.js'), `
 `);
 
 globalThis.fixtureCollectionFetch = collectionFetch;
+const fixtureConfiguration = require('../storage.cjs').readJson(path.join(root, 'settings.json'), { plugins: {} });
+for (const id of require('../storage.cjs').discover(root).plugins.keys()) fixtureConfiguration.plugins[id] = { enabled: true };
+writeJson(path.join(root, 'settings.json'), fixtureConfiguration);
 require(path.join(process.env.BEDROCK_RUNTIME_ROOT || path.resolve(__dirname, '..'), 'bootstrap.cjs')).install({ root, addonDirectory: process.env.BEDROCK_RUNTIME_ROOT ? path.join(process.env.BEDROCK_RUNTIME_ROOT, 'native/win32-x64') : path.join(__dirname, '../../Native/Addons/bin/x64/Debug'), collection: { fetch: collectionFetch }, allowURL: url => url.origin === 'https://bedrock.test', restart: () => { globalThis.fixtureRestartRequested = true; return true; } });
 nativeWindows = Bedrock.require(fixtureNative);
 const lockedPackage = path.join(root, 'plugins', 'locked-addon');
@@ -214,6 +217,7 @@ async function systemCommand(window, command, expected) {
 }
 app.whenReady().then(async () => {
     try {
+        for (const id of ['test.locked-addon', 'gameknight963.console']) await globalThis.BedrockMain.setEnabled(id, true);
         session.defaultSession.protocol.handle('https', request => {
             const url = new URL(request.url);
             let body; let type;

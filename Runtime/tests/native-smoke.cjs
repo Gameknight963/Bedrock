@@ -26,6 +26,7 @@ app.whenReady().then(async()=>{
  await window.loadURL('data:text/html,<p>Native plugin fixture</p>');
  for(const type of ['main','gpu','renderer'])packageNative(type);
  manager.scan();
+ for(const type of ['main','gpu','renderer']) await manager.setEnabled('test.'+type,true);
  await wait(()=>['main','gpu','renderer'].every(type=>logs.includes('test.'+type+': Native example started.')));
  for(const type of ['main','gpu','renderer']){
    manager.settings('test.'+type).set('message','Updated '+type+' ?');

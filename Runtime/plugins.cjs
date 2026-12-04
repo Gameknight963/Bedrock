@@ -103,7 +103,7 @@ function createPluginManager(root, options = {}) {
     }
 
     const recoveryEnabled = new Map();
-    const enabled = id => options.skipPlugins ? recoveryEnabled.get(id) === true : configuration.plugins[id]?.enabled !== false;
+    const enabled = id => options.skipPlugins ? recoveryEnabled.get(id) === true : configuration.plugins[id]?.enabled === true;
     const notify = () => options.changed?.(list());
     function list() {
         return [...records.values()].map(record => ({
