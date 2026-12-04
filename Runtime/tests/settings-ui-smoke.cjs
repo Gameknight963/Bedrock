@@ -54,7 +54,7 @@ const fixture = `
         webpackChunkdiscord_app.push([['colors'], { picker: function(module) {
             const marker = '.Qp04hK}),focusProps:';
             globalThis.fixturePickerLoads++;
-            function picker(e){let{onChange:n,onClose:c,color:r,showEyeDropper:d}=e;globalThis.fixturePickerProps=e;return React.createElement('button',{id:'fixture-color-picker',onClick:()=>n(0x112233)},String(r));}
+            function picker(e){let{onChange:n,onClose:c,color:r,colorPickerMiddle:m,showEyeDropper:d}=e;globalThis.fixturePickerProps=e;return React.createElement('button',{id:'fixture-color-picker',onClick:()=>n(0x112233)},String(r));}
             module.exports = {};
         }, settings: module => { module.exports = {}; } }]);
     };

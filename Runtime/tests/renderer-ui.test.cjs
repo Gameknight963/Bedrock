@@ -1,6 +1,29 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
+test('color picker lookup uses named props rather than generated translation expressions', async () => {
+    const { createRendererUi, isColorPickerSource } = await import('../renderer-ui.mjs');
+    const { createSourcePatches } = await import('../source-patches.mjs');
+    const factory = function(module) {
+        function changedPicker(e){let{onChange:t,onClose:n,color:i,suggestedColors:l,disabled:s,label:r,colorPickerMiddle:a,colorPickerFooter:o,showEyeDropper:u}=e;return i;}
+        module.exports = changedPicker;
+    };
+    assert.equal(isColorPickerSource(String(factory)), true);
+    assert.equal(isColorPickerSource('function inner(e){let{value:n,onChange:a,onClose:o,showEyeDropper:g}=e;}'), false);
+    assert.equal(isColorPickerSource('function consumer(){return render({colorPickerMiddle:middle});}'), false);
+    const ui = createRendererUi();
+    let status;
+    const patches = createSourcePatches({ report: (_id, value) => { status = value; } });
+    patches.register('$ui', ui);
+    const previous = globalThis.Bedrock;
+    globalThis.Bedrock = { _rendererUi: ui };
+    try {
+        const module = {};
+        patches.apply('changed-picker', factory)(module);
+        assert.equal(status.find(patch => patch.id === 'color-picker').state, 'applied');
+    } finally { globalThis.Bedrock = previous; }
+});
+
 test('shared color picker capture composes with plugin hooks and guards stale callbacks', async () => {
     const { createRendererUi } = await import('../renderer-ui.mjs');
     const { createSourcePatches } = await import('../source-patches.mjs');
@@ -22,7 +45,7 @@ test('shared color picker capture composes with plugin hooks and guards stale ca
         try {
             const factory = function(module) {
                 const marker = '.Qp04hK}),focusProps:';
-                function picker(e){let{onChange:n,onClose:c,color:r,showEyeDropper:d}=e;return r;}
+                function picker(e){let{onChange:n,onClose:c,color:r,colorPickerMiddle:m,showEyeDropper:d}=e;return r;}
                 module.exports = picker;
             };
             const module = {}; source.apply('native-picker', factory)(module);

@@ -1,6 +1,12 @@
 import { createNotifications } from './notifications.mjs';
 
 const host = 'globalThis.Bedrock._rendererUi';
+const colorPickerMarker = 'colorPickerMiddle:';
+const colorPickerDeclaration = /(?=function ([A-Za-z_$][\w$]*)\([A-Za-z_$][\w$]*\)\{let\{onChange:[A-Za-z_$][\w$]*,onClose:[A-Za-z_$][\w$]*,[^}]+?showEyeDropper:)/;
+
+export function isColorPickerSource(source) {
+    return source.includes(colorPickerMarker) && colorPickerDeclaration.test(source);
+}
 const optionTypes = { string: 3, integer: 4, boolean: 5, user: 6, channel: 7, role: 8, mentionable: 9, number: 10, attachment: 11 };
 const buttonCss = `.bedrock-chat-button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;padding:4px;border:0;border-radius:4px;background:transparent;color:var(--interactive-normal,#b5bac1);cursor:pointer}.bedrock-chat-button:hover{color:var(--interactive-hover,#dbdee1);background:var(--background-modifier-hover,#ffffff0f)}.bedrock-chat-button:disabled{opacity:.5;cursor:default}.bedrock-chat-button:focus-visible{outline:2px solid var(--focus-primary,#00a8fc);outline-offset:-2px}.bedrock-chat-button svg{width:24px;height:24px}`;
 
@@ -138,8 +144,8 @@ export function createRendererUi({ react, report = () => {}, document = globalTh
     const api = {
         // These hooks belong to Bedrock. Plugin registrations can disappear without undoing source patches.
         patches: [
-            { id: 'color-picker', find: '.Qp04hK}),focusProps:', replacement: {
-                match: /(?=function ([A-Za-z_$][\w$]*)\([A-Za-z_$][\w$]*\)\{let\{onChange:[A-Za-z_$][\w$]*,onClose:[A-Za-z_$][\w$]*,[^}]+?showEyeDropper:)/,
+            { id: 'color-picker', find: colorPickerMarker, replacement: {
+                match: colorPickerDeclaration,
                 replace: `${host}.captureColorPicker($1);`
             } },
             { id: 'message-buttons', find: '.Lv7LxN}),children', replacement: { match: /^[\s\S]*$/, replace(source) {

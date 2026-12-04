@@ -91,7 +91,7 @@ const fixture = `
         },
         colorPicker(module) {
             const marker = '.Qp04hK}),focusProps:';
-            function picker(e){let{onChange:n,onClose:c,color:r,showEyeDropper:d}=e;return null;}
+            function picker(e){let{onChange:n,onClose:c,color:r,colorPickerMiddle:m,showEyeDropper:d}=e;return null;}
             module.exports = picker;
         },
         entry(module, exports, require) {

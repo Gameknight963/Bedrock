@@ -41,16 +41,15 @@ function installRenderer(configuration) {
             for (const runtime of webpackRuntimes) chunkLoader.register(runtime);
             rendererUi = ui.createRendererUi({ react: () => renderingReact() || React, report: log,
                 async loadColorPicker(signal) {
-                    const marker = '.Qp04hK}),focusProps:';
                     function execute() {
                         const matches = new Map();
                         for (const runtime of webpackRuntimes) for (const [id, factory] of Object.entries(runtime.m || {})) {
                             if (typeof factory !== 'function') continue;
                             const original = originalFactories.get(factory) || factory;
-                            if (Function.prototype.toString.call(original).includes(marker)) matches.set(original, { runtime, id });
+                            if (ui.isColorPickerSource(Function.prototype.toString.call(original))) matches.set(original, { runtime, id });
                         }
                         if (!matches.size) return false;
-                        if (matches.size !== 1) throw new Error(`Discord's color-picker marker ${JSON.stringify(marker)} matches ${matches.size} modules; expected one.`);
+                        if (matches.size !== 1) throw new Error(`Discord's color-picker props match ${matches.size} modules; expected one. Module IDs: ${[...matches.values()].map(match => match.id).join(', ')}.`);
                         signal.throwIfAborted();
                         const { runtime, id } = matches.values().next().value;
                         try { runtime(id); }
@@ -59,7 +58,7 @@ function installRenderer(configuration) {
                     }
                     if (execute()) return;
                     await chunkLoader.load({ find: 'type:"USER_SETTINGS_MODAL_OPEN"' }, signal);
-                    if (!execute()) throw new Error(`Discord's settings chunks did not provide a color-picker module containing ${JSON.stringify(marker)}.`);
+                    if (!execute()) throw new Error('Discord\'s settings chunks did not provide the color-picker component accepting onChange, onClose, colorPickerMiddle and showEyeDropper.');
                 }
             });
             rendererApis = api.createRendererApis({ react: () => renderingReact() || React, report: log, moduleFilter: searchableModule });
